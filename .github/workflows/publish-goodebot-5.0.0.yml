@@ -1,0 +1,22 @@
+name: Publish Goodebot 5.0.0 when countdown ends
+
+on:
+  schedule:
+    - cron: "0 4 1 9 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Bansextus/Goodebot-Public-Downloads'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the approved notarized installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh release view v5.0.0 --json isDraft --jq .isDraft)" = "true" ]; then
+            gh release edit v5.0.0 --draft=false --prerelease
+          fi
